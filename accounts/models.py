@@ -3,6 +3,8 @@ from django.db import models
 
 
 class User(AbstractUser):
+    """Пользователь приложения: автовладелец или сотрудник сервиса."""
+
     ROLE_CHOICES = (
         ('client', 'Владелец авто'),
         ('service', 'Сотрудник сервиса'),
