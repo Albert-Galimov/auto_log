@@ -1,8 +1,11 @@
-"""Маршруты API автомобилей и телеметрии."""
+"""Маршруты API автомобилей, телеметрии, адаптеров."""
 from django.urls import path
 
-from .views import TelemetryView
+from .views import BindAdapterView, MyAdaptersView, MyVehiclesView, TelemetryView
 
 urlpatterns = [
-    path('api/telemetry/', TelemetryView.as_view(), name='api-telemetry'),
+    path('telemetry/', TelemetryView.as_view(), name='api-telemetry'),
+    path('vehicles/', MyVehiclesView.as_view(), name='my-vehicles'),
+    path('vehicles/adapters/', MyAdaptersView.as_view(), name='my-adapters'),
+    path('vehicles/adapters/bind/', BindAdapterView.as_view(), name='bind-adapter'),
 ]

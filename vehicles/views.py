@@ -1,22 +1,25 @@
-"""API-вью: приём телеметрии от адаптеров."""
-from rest_framework import status
+"""API-вью: телеметрия от адаптеров + клиентские эндпоинты (машины, адаптеры)."""
+from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .authentication import AdapterAuthentication
-from .models import Reading
+from .models import Adapter, Reading, Vehicle
 from .permissions import IsAdapter
-from .serializers import TelemetryBatchSerializer
+from .serializers import (
+    AdapterSerializer,
+    BindAdapterSerializer,
+    TelemetryBatchSerializer,
+    VehicleSerializer,
+)
 from .trips import process_readings
 
 
 class TelemetryView(APIView):
     """POST /api/telemetry/ — батч показаний от адаптера.
 
-    `accepted` в ответе — количество ПРИНЯТЫХ к обработке строк, включая те,
-    что отброшены как дубли (`ignore_conflicts=True`). Это честная семантика
-    «сколько пришло», а не «сколько создано». Точное число созданных в SQLite
-    получить дёшево нельзя; для мониторинга хватает разницы с count() в БД.
+    `accepted` — количество ПРИНЯТЫХ к обработке строк, включая дубли
+    (ignore_conflicts=True). Это честная семантика «сколько пришло».
     """
 
     authentication_classes = [AdapterAuthentication]
@@ -26,7 +29,7 @@ class TelemetryView(APIView):
         serializer = TelemetryBatchSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        adapter = request.user  # IsAdapter гарантирует: это Adapter, не AnonymousUser
+        adapter = request.user
         if adapter.vehicle is None:
             return Response(
                 {'detail': 'Адаптер не привязан к машине'},
@@ -38,11 +41,52 @@ class TelemetryView(APIView):
             Reading(vehicle=vehicle, **item)
             for item in serializer.validated_data['readings']
         ]
-        # ignore_conflicts + constraint из модели: дубли от retry отбрасываются в БД
         Reading.objects.bulk_create(objs, batch_size=1000, ignore_conflicts=True)
-
-        # Пересобираем поездки машины по накопленным показаниям скорости.
-        # Функция идемпотентна: повторный вызов не создаёт дублей.
         process_readings(vehicle)
 
         return Response({'accepted': len(objs)}, status=status.HTTP_201_CREATED)
+
+
+class MyVehiclesView(generics.ListAPIView):
+    """GET /api/vehicles/ — машины текущего пользователя."""
+
+    serializer_class = VehicleSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Vehicle.objects
+            .filter(owner=self.request.user)
+            .select_related('adapter')
+            .order_by('-created_at')
+        )
+
+
+class MyAdaptersView(generics.ListAPIView):
+    """GET /api/vehicles/adapters/ — адаптеры, привязанные к машинам пользователя."""
+
+    serializer_class = AdapterSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Adapter.objects
+            .filter(vehicle__owner=self.request.user)
+            .select_related('vehicle')
+        )
+
+
+class BindAdapterView(generics.CreateAPIView):
+    """POST /api/vehicles/adapters/bind/ — привязать адаптер к машине."""
+
+    serializer_class = BindAdapterSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        adapter = serializer.save()
+        return Response(
+            AdapterSerializer(adapter).data,
+            status=status.HTTP_201_CREATED,
+        )
