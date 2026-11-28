@@ -4,11 +4,14 @@ from django.db import models
 
 
 class Vehicle(models.Model):
-    """Автомобиль клиента."""
+    """Автомобиль. История переживает удаление аккаунта: бесхозную машину
+    (owner=None) новый владелец может принять по VIN."""
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,         # удалили пользователя — удалились и машины
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,        # удалили юзера — машина и история остались
         related_name='vehicles',
         verbose_name='Владелец',
     )
@@ -16,14 +19,6 @@ class Vehicle(models.Model):
     make = models.CharField('Марка', max_length=50)
     model = models.CharField('Модель', max_length=50)
     year = models.PositiveSmallIntegerField('Год выпуска', null=True, blank=True)
-    service = models.ForeignKey(
-        'services.ServiceCenter',         # строкой — без циклических импортов
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,        # сервис удалят — машина останется
-        related_name='vehicles',
-        verbose_name='Автосервис',
-    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -31,12 +26,16 @@ class Vehicle(models.Model):
         verbose_name_plural = 'Автомобили'
 
     def __str__(self):
-        """«Lada Vesta (ivanov)»."""
-        return f'{self.make} {self.model} ({self.owner})'
+        """«Lada Vesta (ivanov)» / «Lada Vesta (без владельца)»."""
+        return f'{self.make} {self.model} ({self.owner or "без владельца"})'
 
 
 class Adapter(models.Model):
     """OBD-II адаптер; может лежать на складе без машины (OneToOne nullable)."""
+
+    class Kind(models.TextChoices):
+        OURS = 'ours', 'Фирменный (с буфером)'
+        OWN = 'own', 'Собственный (ELM327 клиента)'
 
     device_id = models.CharField('ID устройства', max_length=32, unique=True)
     secret = models.CharField('Секрет', max_length=64)  # пока открытый текст; хэш — на этапе API
@@ -50,6 +49,17 @@ class Adapter(models.Model):
         verbose_name='Автомобиль',
     )
     is_active = models.BooleanField('Активен', default=True)
+
+    kind = models.CharField(
+        'Тип адаптера',
+        max_length=4,
+        choices=Kind.choices,
+        default=Kind.OURS,
+        help_text=(
+            'Собственный адаптер клиента не пишет данные сам: '
+            'запись идёт только при открытом приложении.'
+        ),
+    )
 
     class Meta:
         verbose_name = 'Адаптер'

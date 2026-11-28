@@ -5,20 +5,21 @@ from .models import Vehicle, Adapter, Reading, Trip
 
 @admin.register(Vehicle)
 class VehicleAdmin(admin.ModelAdmin):
-    """Список машин: марка/модель, владелец, сервис; поиск по VIN."""
+    """Список машин: марка/модель, год, владелец; поиск по VIN и владельцу."""
 
-    list_display = ('make', 'model', 'year', 'owner', 'service', 'created_at')
+    list_display = ('make', 'model', 'year', 'owner', 'created_at')
     list_filter = ('make',)
-    search_fields = ('make', 'model', 'vin')
+    search_fields = ('make', 'model', 'vin', 'owner__username')
 
 
 @admin.register(Adapter)
 class AdapterAdmin(admin.ModelAdmin):
-    """Адаптеры: виден привязанный автомобиль и статус активности."""
+    """Адаптеры: тип, привязанный автомобиль и статус активности."""
 
-    list_display = ('device_id', 'vehicle', 'is_active', 'firmware')
-    list_filter = ('is_active',)
+    list_display = ('device_id', 'kind', 'vehicle', 'is_active', 'firmware')
+    list_filter = ('is_active', 'kind')
     search_fields = ('device_id',)
+    fields = ('device_id', 'secret', 'firmware', 'vehicle', 'is_active', 'kind')
 
 
 @admin.register(Reading)
