@@ -47,8 +47,8 @@ class TelemetryView(APIView):
         return Response({'accepted': len(objs)}, status=status.HTTP_201_CREATED)
 
 
-class MyVehiclesView(generics.ListAPIView):
-    """GET /api/vehicles/ — машины текущего пользователя."""
+class MyVehiclesView(generics.ListCreateAPIView):
+    """GET /api/vehicles/ — список, POST /api/vehicles/ — создание машины."""
 
     serializer_class = VehicleSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -60,6 +60,10 @@ class MyVehiclesView(generics.ListAPIView):
             .select_related('adapter')
             .order_by('-created_at')
         )
+
+    def perform_create(self, serializer):
+        # Автоматически назначаем владельцем текущего пользователя
+        serializer.save(owner=self.request.user)
 
 
 class MyAdaptersView(generics.ListAPIView):

@@ -7,7 +7,7 @@ from .models import Vehicle, Adapter, Reading, Trip
 class VehicleAdmin(admin.ModelAdmin):
     """Список машин: марка/модель, год, владелец; поиск по VIN и владельцу."""
 
-    list_display = ('make', 'model', 'year', 'owner', 'created_at')
+    list_display = ('id','make', 'model', 'year', 'owner', 'created_at')
     list_filter = ('make',)
     search_fields = ('make', 'model', 'vin', 'owner__username')
 
@@ -34,5 +34,5 @@ class ReadingAdmin(admin.ModelAdmin):
 class TripAdmin(admin.ModelAdmin):
     """Поездки: начало/конец и метрики в списке, фильтр по машине."""
 
-    list_display = ('vehicle', 'started_at', 'ended_at', 'distance_km', 'max_speed')
+    list_display = ('id', 'vehicle', 'started_at', 'ended_at', 'distance_km', 'max_speed')
     list_filter = ('vehicle',)

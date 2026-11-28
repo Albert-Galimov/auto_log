@@ -28,13 +28,13 @@ class AdapterShortSerializer(serializers.ModelSerializer):
 
 
 class VehicleSerializer(serializers.ModelSerializer):
-    """Машина клиента + вложенный адаптер (если привязан)."""
-
+    """Машина клиента + вложенный адаптер. Поддерживает создание (POST)."""
     adapter = AdapterShortSerializer(read_only=True)
 
     class Meta:
         model = Vehicle
         fields = ('id', 'vin', 'make', 'model', 'year', 'created_at', 'adapter')
+        read_only_fields = ('id', 'created_at', 'adapter')
 
 
 class AdapterSerializer(serializers.ModelSerializer):
