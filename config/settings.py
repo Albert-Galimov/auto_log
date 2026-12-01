@@ -88,6 +88,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -99,3 +101,8 @@ REST_FRAMEWORK = {
 }
 
 CORS_ALLOWED_ORIGINS = ['http://localhost:8081']
+
+# --- НАСТРОЙКИ ДЛЯ ВЕБ-САЙТА ---
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'web-dashboard'
+LOGOUT_REDIRECT_URL = 'login'

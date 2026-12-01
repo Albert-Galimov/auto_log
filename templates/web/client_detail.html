@@ -1,29 +1,17 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="mb-4">
-    <a href="{% url 'web-dashboard' %}" class="text-decoration-none">&larr; Назад к клиентам</a>
-    <h2 class="mt-2">Клиент: {{ client.username }}</h2>
-    <p class="text-muted">
-        Автомобиль: 
-        {% if vehicle %}
-            {{ vehicle.make }} {{ vehicle.model }}
-        {% else %}
-            (машина не добавлена)
-        {% endif %}
-    </p>
+    <a href="{% url 'web-dashboard' %}" class="text-sm text-muted">&larr; Назад в кабинет</a>
+    <h2 class="mt-4">Клиент: {{ client.username }}</h2>
+    <p class="text-muted">Автомобиль: {{ vehicle.make }} {{ vehicle.model }}</p>
 </div>
 
 {% if client_sub_expired %}
-    <div class="alert alert-warning shadow-sm">
-        <h4 class="alert-heading">Подписка клиента истекла!</h4>
-        <p class="mb-0">Доступ к данным телеметрии заблокирован. Пожалуйста, свяжитесь с клиентом для продления подписки.</p>
+    <div class="card" style="border-color: #000;">
+        <h3 class="card-title">Доступ ограничен</h3>
+        <p class="text-muted text-sm mt-4">У клиента закончилась подписка. Телеметрия скрыта до момента оплаты.</p>
     </div>
 {% else %}
-    {% if vehicle %}
-        <!-- Подключаем HTMX-фрагмент с графиком -->
-        {% include 'web/partials/chart.html' %}
-    {% else %}
-        <div class="alert alert-secondary">У клиента еще нет привязанного автомобиля.</div>
-    {% endif %}
+    {% include 'web/partials/chart.html' %}
 {% endif %}
 {% endblock %}

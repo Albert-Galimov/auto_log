@@ -7,6 +7,15 @@ from vehicles.models import Trip, Reading
 
 User = get_user_model()
 
+# ДЛЯ ЛЕНДИНГА
+def landing_view(request):
+    """Главная маркетинговая страница."""
+    if request.user.is_authenticated:
+        from django.shortcuts import redirect
+        return redirect('web-dashboard')
+    return render(request, 'landing.html')
+
+
 @login_required
 def dashboard_view(request):
     """Главная страница кабинета сервиса (список клиентов)."""

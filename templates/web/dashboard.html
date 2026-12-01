@@ -1,37 +1,37 @@
 {% extends 'base.html' %}
 {% block content %}
-<h2 class="mb-4">Кабинет сервиса: {{ service.name }}</h2>
-<div class="row">
+<div class="flex justify-between align-center mb-4" style="border-bottom: 1px solid #000; padding-bottom: 24px;">
+    <h2>Клиенты сервиса</h2>
+    <span class="text-muted">{{ service.name }}</span>
+</div>
+
+<div class="grid grid-3">
     {% for client in clients %}
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h5 class="card-title">{{ client.username }}</h5>
-                {% for v in client.vehicles.all %}
-                    <p class="text-muted mb-1">
-                        <span class="badge bg-secondary">{{ v.make }}</span> {{ v.model }}
-                    </p>
-                {% empty %}
-                    <p class="text-muted">Нет добавленных машин</p>
-                {% endfor %}
-                
-                <div class="mt-3">
-                    {% if client.has_active_subscription %}
-                        <span class="badge bg-success">Подписка активна</span>
-                    {% else %}
-                        <span class="badge bg-danger">Подписка истекла</span>
-                    {% endif %}
-                </div>
-                
-                <a href="{% url 'web-client-detail' client.id %}" class="btn btn-outline-primary w-100 mt-3">
-                    Смотреть логи
-                </a>
-            </div>
+    <div class="card">
+        <div class="flex justify-between align-center">
+            <h3 class="card-title">{{ client.username }}</h3>
+            {% if client.has_active_subscription %}
+                <span class="badge">Активен</span>
+            {% else %}
+                <span class="badge badge-danger">Просрочен</span>
+            {% endif %}
         </div>
+        
+        <div class="mt-4 text-sm text-muted">
+            {% for v in client.vehicles.all %}
+                <div style="border-bottom: 1px solid #e5e5e5; padding: 8px 0;">
+                    {{ v.make }} {{ v.model }} ({{ v.year }})
+                </div>
+            {% empty %}
+                <div style="padding: 8px 0;">Нет машин</div>
+            {% endfor %}
+        </div>
+
+        <a href="{% url 'web-client-detail' client.id %}" class="btn btn-outline w-100 mt-4">Смотреть телеметрию</a>
     </div>
     {% empty %}
-    <div class="col-12">
-        <div class="alert alert-info">У вас пока нет клиентов, привязанных по реферальному коду.</div>
+    <div class="card">
+        <p class="text-muted">У вас пока нет привязанных клиентов.</p>
     </div>
     {% endfor %}
 </div>

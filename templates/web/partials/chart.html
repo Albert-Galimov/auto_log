@@ -1,28 +1,26 @@
-<div id="chart-container">
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Температура ОЖ</h5>
-            
-            <!-- HTMX кнопки для переключения периодов -->
-            <div class="btn-group" role="group">
-                <button class="btn btn-sm btn-outline-primary {% if period == 'day' %}active{% endif %}"
-                        hx-get="{% url 'web-client-detail' client.id %}?period=day"
-                        hx-target="#chart-container" hx-swap="outerHTML">Сутки</button>
-                <button class="btn btn-sm btn-outline-primary {% if period == 'week' %}active{% endif %}"
-                        hx-get="{% url 'web-client-detail' client.id %}?period=week"
-                        hx-target="#chart-container" hx-swap="outerHTML">Неделя</button>
-                <button class="btn btn-sm btn-outline-secondary {% if period == 'all' %}active{% endif %}"
-                        hx-get="{% url 'web-client-detail' client.id %}?period=all"
-                        hx-target="#chart-container" hx-swap="outerHTML">Всё время</button>
-            </div>
+<div id="chart-container" class="card">
+    <div class="flex justify-between align-center mb-4">
+        <h3 class="card-title">Температура ОЖ</h3>
+        
+        <div class="flex" style="gap: 8px;">
+            <button class="btn btn-sm {% if period == 'day' %}btn-primary{% else %}btn-outline{% endif %}"
+                    hx-get="{% url 'web-client-detail' client.id %}?period=day"
+                    hx-target="#chart-container" hx-swap="outerHTML">Сутки</button>
+            <button class="btn btn-sm {% if period == 'week' %}btn-primary{% else %}btn-outline{% endif %}"
+                    hx-get="{% url 'web-client-detail' client.id %}?period=week"
+                    hx-target="#chart-container" hx-swap="outerHTML">Неделя</button>
         </div>
-        <div class="card-body">
-            <canvas id="tempChart-{{ period }}" style="max-height: 400px;"></canvas>
-        </div>
+    </div>
+    
+    <div style="height: 400px; position: relative;">
+        <canvas id="tempChart-{{ period }}"></canvas>
     </div>
 </div>
 
-<!-- Скрипт Chart.js -->
+<!-- Безопасная передача данных в JS -->
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ chart_data|json_script:"chart-data-values" }}
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     (function() {
@@ -30,29 +28,48 @@
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
 
-        // Уничтожаем старый график при обновлении через HTMX, чтобы не было багов
+        const labelsData = JSON.parse(document.getElementById('chart-labels-data').textContent);
+        const valuesData = JSON.parse(document.getElementById('chart-data-values').textContent);
+
         if (window['chart_' + canvasId]) {
             window['chart_' + canvasId].destroy();
         }
 
         const ctx = canvas.getContext('2d');
+        
+        // Создаем черно-белый график
         window['chart_' + canvasId] = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: {{ chart_labels|safe|default:"[]" }},
+                labels: labelsData,
                 datasets: [{
-                    label: 'Температура (°C)',
-                    data: {{ chart_data|safe|default:"[]" }},
-                    borderColor: 'rgba(255, 99, 132, 1)',
-                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    label: 'Температура',
+                    data: valuesData,
+                    borderColor: '#000000',
+                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                    borderWidth: 1.5,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.2
                 }]
             },
             options: {
                 responsive: true,
-                plugins: { legend: { display: false } },
-                scales: { y: { suggestedMin: 60, suggestedMax: 110 } }
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false } 
+                },
+                scales: { 
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#666', font: { family: 'Inter', size: 11 } }
+                    },
+                    y: { 
+                        grid: { color: '#f0f0f0', drawBorder: false },
+                        ticks: { color: '#666', font: { family: 'Inter', size: 11 } }
+                    } 
+                }
             }
         });
     })();
