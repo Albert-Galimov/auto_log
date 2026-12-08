@@ -18,9 +18,11 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'corsheaders',
+    'django_htmx',
     'accounts.apps.AccountsConfig',
     'services.apps.ServicesConfig',
     'vehicles.apps.VehiclesConfig',
+    'web.apps.WebConfig',
 ]
 
 MIDDLEWARE = [
@@ -32,6 +34,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django_htmx.middleware.HtmxMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -39,7 +42,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -85,6 +88,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -96,3 +101,8 @@ REST_FRAMEWORK = {
 }
 
 CORS_ALLOWED_ORIGINS = ['http://localhost:8081']
+
+# --- НАСТРОЙКИ ДЛЯ ВЕБ-САЙТА ---
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'web-dashboard'
+LOGOUT_REDIRECT_URL = 'login'

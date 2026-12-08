@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="padding: 80px 0; max-width: 800px;">
+    <h1>Цифровой паспорт <br>для вашего автомобиля.</h1>
+    <p class="text-muted" style="font-size: 1.25rem; margin-bottom: 48px; max-width: 600px;">
+        Мониторинг состояния авто в реальном времени. Сбор телеметрии, история поездок и прогноз поломок. Для автовладельцев и автосервисов.
+    </p>
+    <div class="flex" style="gap: 16px;">
+        <a href="{% url 'login' %}" class="btn btn-primary">Войти в систему</a>
+        <a href="#" class="btn btn-outline">Узнать больше</a>
+    </div>
+</div>
+
+<div class="grid grid-3 mt-4">
+    <div class="card">
+        <h3 class="card-title">Для владельцев</h3>
+        <p class="text-muted text-sm mt-4">Следите за температурой двигателя, пробегом и техническим состоянием машины прямо со смартфона.</p>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Для автосервисов</h3>
+        <p class="text-muted text-sm mt-4">Получайте клиентов по реферальной программе и диагностируйте автомобили до их приезда в бокс.</p>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Умные уведомления</h3>
+        <p class="text-muted text-sm mt-4">Система сама подскажет, когда пора менять масло или когда двигатель перегревается.</p>
+    </div>
+</div>
+{% endblock %}

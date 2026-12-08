@@ -1,0 +1,196 @@
+/* Подключаем строгий шрифт Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg-color: #ffffff;
+    --text-main: #000000;
+    --text-muted: #666666;
+    --border-color: #e5e5e5;
+    --border-dark: #000000;
+    --hover-bg: #f9f9f9;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--text-main);
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+a:hover {
+    opacity: 0.7;
+}
+
+/* --- Контейнеры и сетка --- */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.flex { display: flex; }
+.justify-between { justify-content: space-between; }
+.align-center { align-items: center; }
+.grid { display: grid; gap: 24px; }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+/* --- Навигация --- */
+.navbar {
+    border-bottom: 1px solid var(--border-dark);
+    padding: 24px 0;
+    margin-bottom: 48px;
+}
+
+.navbar .logo {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+}
+
+.nav-links {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* --- Типографика --- */
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; }
+h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 24px; }
+h2 { font-size: 2rem; margin-bottom: 24px; }
+.text-muted { color: var(--text-muted); }
+.text-sm { font-size: 0.875rem; }
+
+/* --- Кнопки --- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border-dark);
+    background: transparent;
+    color: var(--text-main);
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--text-main);
+    color: var(--bg-color);
+}
+
+.btn-primary:hover {
+    background: var(--bg-color);
+    color: var(--text-main);
+}
+
+.btn-outline:hover {
+    background: var(--text-main);
+    color: var(--bg-color);
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 0.75rem;
+}
+
+/* --- Карточки и блоки --- */
+.card {
+    border: 1px solid var(--border-color);
+    padding: 32px;
+    background: var(--bg-color);
+    transition: border-color 0.2s;
+}
+
+.card:hover {
+    border-color: var(--border-dark);
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* --- Формы --- */
+.form-group { margin-bottom: 24px; }
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-input:focus {
+    border-color: var(--border-dark);
+}
+
+/* --- Таблицы --- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    text-align: left;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-dark);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.table td {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.875rem;
+}
+
+/* --- Бейджи --- */
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border: 1px solid var(--border-dark);
+    font-weight: 500;
+}
+
+.badge-danger {
+    border-color: #000;
+    background: #000;
+    color: #fff;
+}
+
+/* --- Специфичные утилиты --- */
+.mt-4 { margin-top: 32px; }
+.mb-4 { margin-bottom: 32px; }
+.w-100 { width: 100%; }

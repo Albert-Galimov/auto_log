@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="flex justify-between align-center mb-4" style="border-bottom: 1px solid #000; padding-bottom: 24px;">
+    <h2>Клиенты сервиса</h2>
+    <span class="text-muted">{{ service.name }}</span>
+</div>
+
+<div class="grid grid-3">
+    {% for client in clients %}
+    <div class="card">
+        <div class="flex justify-between align-center">
+            <h3 class="card-title">{{ client.username }}</h3>
+            {% if client.has_active_subscription %}
+                <span class="badge">Активен</span>
+            {% else %}
+                <span class="badge badge-danger">Просрочен</span>
+            {% endif %}
+        </div>
+        
+        <div class="mt-4 text-sm text-muted">
+            {% for v in client.vehicles.all %}
+                <div style="border-bottom: 1px solid #e5e5e5; padding: 8px 0;">
+                    {{ v.make }} {{ v.model }} ({{ v.year }})
+                </div>
+            {% empty %}
+                <div style="padding: 8px 0;">Нет машин</div>
+            {% endfor %}
+        </div>
+
+        <a href="{% url 'web-client-detail' client.id %}" class="btn btn-outline w-100 mt-4">Смотреть телеметрию</a>
+    </div>
+    {% empty %}
+    <div class="card">
+        <p class="text-muted">У вас пока нет привязанных клиентов.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

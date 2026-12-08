@@ -1,0 +1,76 @@
+<div id="chart-container" class="card">
+    <div class="flex justify-between align-center mb-4">
+        <h3 class="card-title">Температура ОЖ</h3>
+        
+        <div class="flex" style="gap: 8px;">
+            <button class="btn btn-sm {% if period == 'day' %}btn-primary{% else %}btn-outline{% endif %}"
+                    hx-get="{% url 'web-client-detail' client.id %}?period=day"
+                    hx-target="#chart-container" hx-swap="outerHTML">Сутки</button>
+            <button class="btn btn-sm {% if period == 'week' %}btn-primary{% else %}btn-outline{% endif %}"
+                    hx-get="{% url 'web-client-detail' client.id %}?period=week"
+                    hx-target="#chart-container" hx-swap="outerHTML">Неделя</button>
+        </div>
+    </div>
+    
+    <div style="height: 400px; position: relative;">
+        <canvas id="tempChart-{{ period }}"></canvas>
+    </div>
+</div>
+
+<!-- Безопасная передача данных в JS -->
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ chart_data|json_script:"chart-data-values" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function() {
+        const canvasId = 'tempChart-{{ period }}';
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+
+        const labelsData = JSON.parse(document.getElementById('chart-labels-data').textContent);
+        const valuesData = JSON.parse(document.getElementById('chart-data-values').textContent);
+
+        if (window['chart_' + canvasId]) {
+            window['chart_' + canvasId].destroy();
+        }
+
+        const ctx = canvas.getContext('2d');
+        
+        // Создаем черно-белый график
+        window['chart_' + canvasId] = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labelsData,
+                datasets: [{
+                    label: 'Температура',
+                    data: valuesData,
+                    borderColor: '#000000',
+                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                    borderWidth: 1.5,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    fill: true,
+                    tension: 0.2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false } 
+                },
+                scales: { 
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#666', font: { family: 'Inter', size: 11 } }
+                    },
+                    y: { 
+                        grid: { color: '#f0f0f0', drawBorder: false },
+                        ticks: { color: '#666', font: { family: 'Inter', size: 11 } }
+                    } 
+                }
+            }
+        });
+    })();
+</script>
